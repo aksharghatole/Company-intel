@@ -150,6 +150,7 @@ def discover_board_links(domain):
                 board = parse_board_link(response.url)
                 if board:
                     found.append((*board, f"https://{domain}{path}"))
+                    break
                 continue
             if response.status_code != 200:
                 continue
