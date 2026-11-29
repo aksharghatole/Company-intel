@@ -37,6 +37,8 @@ if uploaded is not None:
     if df.empty:
         st.warning("Upload at least one company.")
         st.stop()
+    if len(df) > 50:
+        st.warning("Batches over 50 rows may time out on Streamlit Cloud. Split this file into smaller batches for more reliable scans.")
     st.success(f"Loaded {len(df)} companies.")
     st.dataframe(df.head(10), use_container_width=True)
 
