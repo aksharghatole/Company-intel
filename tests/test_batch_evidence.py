@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pandas as pd
 from openpyxl import load_workbook
 
-from batch import scan_one, scan_dataframe, results_to_csv_bytes, results_to_excel_bytes
+from batch import scan_one, scan_dataframe, results_to_csv_bytes, results_to_excel_bytes, failed_rows_to_csv_bytes
 
 
 class BatchEvidenceTests(unittest.TestCase):
@@ -41,6 +41,17 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(progress, [(1, 3), (2, 3), (3, 3)])
         self.assertEqual(result["company"].tolist(), ["A", "B", "C"])
         self.assertEqual(result.loc[1, "error"], "failed")
+
+    def test_failed_rows_export_only_retryable_inputs_and_escape_formulas(self):
+        df = pd.DataFrame([
+            {"company": "=Acme", "domain": "acme.com", "error": "timeout", "tech_stack": "ignored"},
+            {"company": "Beta", "domain": "beta.com", "error": ""},
+            {"company": "Gamma", "domain": "gamma.com", "error": None},
+        ])
+        exported = pd.read_csv(io.BytesIO(failed_rows_to_csv_bytes(df)))
+        self.assertEqual(exported.columns.tolist(), ["company", "domain", "error"])
+        self.assertEqual(exported["domain"].tolist(), ["acme.com"])
+        self.assertEqual(exported.loc[0, "company"], "'=Acme")
 
     def test_formula_safety(self):
         df = pd.DataFrame([{"company": "=1+1", "domain": "example.com"}])
