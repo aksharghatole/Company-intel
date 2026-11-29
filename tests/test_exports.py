@@ -11,6 +11,7 @@ class ReportExportTests(unittest.TestCase):
         report = {
             "company": "Café Labs",
             "domain": "example.com",
+            "notes": "  =HYPERLINK(\"https://bad.example\")",
             "technographics": {"PLM": {"ENOVIA": [{"url": "https://example.com/jobs/1"}]}},
         }
 
@@ -19,6 +20,7 @@ class ReportExportTests(unittest.TestCase):
 
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["company"], "Café Labs")
+        self.assertEqual(rows[0]["notes"], "'  =HYPERLINK(\"https://bad.example\")")
         self.assertEqual(json.loads(rows[0]["technographics"]), report["technographics"])
 
 
