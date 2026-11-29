@@ -3,7 +3,9 @@ import io
 import json
 import unittest
 
-from exports import report_to_csv_bytes
+from openpyxl import load_workbook
+
+from exports import report_to_csv_bytes, report_to_excel_bytes
 
 
 class ReportExportTests(unittest.TestCase):
@@ -22,6 +24,21 @@ class ReportExportTests(unittest.TestCase):
         self.assertEqual(rows[0]["company"], "Café Labs")
         self.assertEqual(rows[0]["notes"], "'  =HYPERLINK(\"https://bad.example\")")
         self.assertEqual(json.loads(rows[0]["technographics"]), report["technographics"])
+
+
+    def test_single_scan_excel_preserves_evidence_and_neutralizes_formulas(self):
+        report = {
+            "company": "Café Labs",
+            "notes": "=HYPERLINK(\"https://bad.example\")",
+            "technographics": {"PLM": {"ENOVIA": [{"url": "https://example.com/jobs/1"}]}},
+        }
+
+        workbook = load_workbook(io.BytesIO(report_to_excel_bytes(report)))
+        sheet = workbook["Company Intel"]
+        self.assertEqual(sheet["A2"].value, "Café Labs")
+        self.assertEqual(sheet["B2"].value, "'=HYPERLINK(\"https://bad.example\")")
+        self.assertEqual(sheet["B2"].data_type, "s")
+        self.assertEqual(json.loads(sheet["C2"].value), report["technographics"])
 
 
 if __name__ == "__main__":
