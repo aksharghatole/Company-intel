@@ -1,5 +1,6 @@
 import streamlit as st
 import json
+from exports import report_to_csv_bytes
 from intel import run
 
 st.set_page_config(page_title="Company Intel", page_icon="🔎", layout="wide")
@@ -104,6 +105,13 @@ if report:
     for vendor, url in report["plm_pdm_cad_search_links"].items():
         st.markdown(f"- [{vendor}]({url})")
 
+    csv_name = f"{report['company'].replace(' ', '_')}_report.csv"
+    st.download_button(
+        "⬇️ Download CSV report",
+        report_to_csv_bytes(report),
+        file_name=csv_name,
+        mime="text/csv",
+    )
     st.download_button(
         "⬇️ Download JSON report",
         json.dumps(report, indent=2, default=str),
