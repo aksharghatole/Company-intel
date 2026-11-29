@@ -59,9 +59,14 @@ if uploaded is not None:
         progress = st.progress(0, text="Starting...")
         status = st.empty()
 
-        # scan in one shot (progress bar updates at end — see note below)
         status.info(f"Scanning {len(df)} companies with {max_workers} workers...")
-        results = scan_dataframe(df, max_workers=max_workers, delay=delay)
+
+        def update_progress(completed, total):
+            progress.progress(completed / total, text=f"Scanned {completed} of {total} companies")
+            status.info(f"Scanning {completed} of {total} companies...")
+
+        results = scan_dataframe(df, max_workers=max_workers, delay=delay,
+                                 on_progress=update_progress)
 
         st.session_state["batch_results"] = results
         progress.progress(100, text="Done!")

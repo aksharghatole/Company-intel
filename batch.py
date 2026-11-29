@@ -84,7 +84,7 @@ def scan_one(row):
     }
 
 
-def scan_dataframe(df, max_workers=5, delay=0.3):
+def scan_dataframe(df, max_workers=5, delay=0.3, on_progress=None):
     """
     Scan a DataFrame of companies in parallel.
     df must have columns: company, domain
@@ -103,6 +103,7 @@ def scan_dataframe(df, max_workers=5, delay=0.3):
             if delay > 0:
                 time.sleep(delay)
 
+    completed = 0
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         futures = {pool.submit(scan_with_delay, row): i for i, row in enumerate(rows)}
         for fut in as_completed(futures):
@@ -112,6 +113,9 @@ def scan_dataframe(df, max_workers=5, delay=0.3):
             except Exception as exc:
                 results[i] = {"company": rows[i].get("company", ""),
                               "domain": rows[i].get("domain", ""), "error": str(exc)}
+            completed += 1
+            if on_progress is not None:
+                on_progress(completed, len(rows))
     return pd.DataFrame(results)
 
 
