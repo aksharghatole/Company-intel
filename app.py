@@ -1,6 +1,6 @@
 import streamlit as st
 import json
-from exports import report_to_csv_bytes
+from exports import report_to_csv_bytes, report_to_excel_bytes
 from intel import run
 
 st.set_page_config(page_title="Company Intel", page_icon="🔎", layout="wide")
@@ -111,6 +111,12 @@ if report:
         report_to_csv_bytes(report),
         file_name=csv_name,
         mime="text/csv",
+    )
+    st.download_button(
+        "⬇️ Download Excel report",
+        report_to_excel_bytes(report),
+        file_name=f"{report['company'].replace(' ', '_')}_report.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
     st.download_button(
         "⬇️ Download JSON report",
