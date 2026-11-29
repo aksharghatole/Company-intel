@@ -69,11 +69,19 @@ This avoids false positives from customer logos, testimonials, and mentions in p
 
 ### 2. ATS Discovery — public API scraping
 
-The tool tries to guess the company's ATS slug from its name/domain, then queries the public APIs:
+The tool first looks for career-board links on the company's careers page and homepage. Supported public feeds include:
 
 - **Greenhouse:** `boards-api.greenhouse.io/v1/boards/{slug}/jobs`
 - **Lever:** `api.lever.co/v0/postings/{slug}?mode=json`
 - **Ashby:** `api.ashbyhq.com/posting-api/job-board/{slug}`
+- **Workable:** public account API
+- **Recruitee:** public offers API
+- **SmartRecruiters:** public postings API with bounded detail sampling
+- **Workday:** website-linked public boards, access reporting, and up to 12 relevant job details
+
+Workday discovery follows only a career-board link found on the company site. It does not guess tenant identifiers, follow redirects, retry blocked boards, or bypass access controls. Private or blocked boards may produce partial or unavailable results.
+
+When no linked board is found for the slug-based providers, the tool tries a small set of unverified company/domain guesses. Linked boards are preferred; a guessed board is used only when it returns job postings.
 
 ### 3. Technographic Scanner — job-posting keyword matching
 
