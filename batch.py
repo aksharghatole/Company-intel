@@ -143,6 +143,16 @@ def results_to_csv_bytes(df: pd.DataFrame) -> bytes:
     return _spreadsheet_safe(df).to_csv(index=False).encode("utf-8")
 
 
+def failed_rows_to_csv_bytes(df: pd.DataFrame) -> bytes:
+    """Export only rows with scan errors in the original company/domain format."""
+    columns = ["company", "domain", "error"]
+    if "error" not in df.columns:
+        return pd.DataFrame(columns=columns).to_csv(index=False).encode("utf-8")
+    failed = df[df["error"].fillna("").astype(str).str.strip().ne("")]
+    available = [column for column in columns if column in failed.columns]
+    return _spreadsheet_safe(failed[available].reindex(columns=columns)).to_csv(index=False).encode("utf-8")
+
+
 def results_to_excel_bytes(df: pd.DataFrame) -> bytes:
     import io
     buf = io.BytesIO()
