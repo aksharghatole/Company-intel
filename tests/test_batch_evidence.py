@@ -35,7 +35,10 @@ class BatchEvidenceTests(unittest.TestCase):
             return row
         scan.side_effect = fake
         df = pd.DataFrame([{"company": name, "domain": "example.com"} for name in "ABC"])
-        result = scan_dataframe(df, max_workers=3, delay=0)
+        progress = []
+        result = scan_dataframe(df, max_workers=3, delay=0,
+                                on_progress=lambda completed, total: progress.append((completed, total)))
+        self.assertEqual(progress, [(1, 3), (2, 3), (3, 3)])
         self.assertEqual(result["company"].tolist(), ["A", "B", "C"])
         self.assertEqual(result.loc[1, "error"], "failed")
 
