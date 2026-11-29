@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-from batch import scan_dataframe, results_to_csv_bytes, results_to_excel_bytes
+from batch import scan_dataframe, results_to_csv_bytes, results_to_excel_bytes, failed_rows_to_csv_bytes
 
 st.set_page_config(page_title="Batch Scan", page_icon="📊", layout="wide")
 
@@ -95,4 +95,14 @@ if uploaded is not None:
                 xlsx_bytes,
                 file_name="company_intel.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+
+        failures = results[results["error"].fillna("").astype(str).str.strip().ne("")]
+        if not failures.empty:
+            st.warning(f"{len(failures)} row(s) had scan errors.")
+            st.download_button(
+                "⬇️ Download failed rows for retry",
+                failed_rows_to_csv_bytes(results),
+                file_name="company_intel_failed_rows.csv",
+                mime="text/csv",
             )
