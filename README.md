@@ -77,8 +77,11 @@ The tool first looks for career-board links on the company's careers page and ho
 - **Workable:** public account API
 - **Recruitee:** public offers API
 - **SmartRecruiters:** public postings API with bounded detail sampling
+- **Workday:** website-linked public boards, access reporting, and up to 12 relevant job details
 
-When no linked board is found, the tool tries a small set of unverified company/domain slug guesses. Linked boards are preferred; a guessed board is used only when it returns job postings. Private or blocked boards may produce partial or unavailable results.
+Workday discovery follows only a career-board link found on the company site. It does not guess tenant identifiers, follow redirects, retry blocked boards, or bypass access controls. Private or blocked boards may produce partial or unavailable results.
+
+When no linked board is found for the slug-based providers, the tool tries a small set of unverified company/domain guesses. Linked boards are preferred; a guessed board is used only when it returns job postings.
 
 ### 3. Technographic Scanner — job-posting keyword matching
 
