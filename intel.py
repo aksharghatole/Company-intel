@@ -185,7 +185,7 @@ def get_firmographics(company, domain):
             if rev and "revenue_mentioned" not in data:
                 data["revenue_mentioned"] = rev.group(0).strip()
 
-            if "employees_mentioned" in data:
+            if "employees_mentioned" in data and "revenue_mentioned" in data:
                 break
         except Exception:
             continue
