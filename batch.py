@@ -44,7 +44,10 @@ def scan_one(row):
         {"category": category, "vendor": vendor,
          "job_title": item.get("job_title", ""), "url": item.get("url", ""),
          "matched_term": item.get("matched_term", ""), "snippet": item.get("snippet", ""),
-         "strength": signals.get("evidence_summary", {}).get(category, {}).get(vendor, {}).get("strength", "")}
+         "strength": signals.get("evidence_summary", {}).get(category, {}).get(vendor, {}).get("strength", ""),
+         "ats_detected": signals.get("ats_detected") or "",
+         "ats_identity": signals.get("ats_identity") or "unknown",
+         "ats_source_url": signals.get("ats_source_url") or ""}
         for category, vendors in sorted(findings.items())
         for vendor, items in sorted(vendors.items())
         for item in items
@@ -136,7 +139,7 @@ def evidence_dataframe(df):
             continue
         for evidence in json.loads(raw):
             rows.append({"company": row.get("company"), "domain": row.get("domain"), **evidence})
-    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength"])
+    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_source_url"])
 
 
 def results_to_csv_bytes(df: pd.DataFrame) -> bytes:

@@ -17,15 +17,24 @@ class BatchEvidenceTests(unittest.TestCase):
     def test_ats_evidence_export(self, ats, firm, hiring, tech):
         job = {"job_title": "Engineer", "url": "https://example.com/jobs/1"}
         ats.return_value = {"ats_detected": "greenhouse:acme", "jobs_scanned": 3,
+                            "ats_identity": "website-linked",
+                            "ats_source_url": "https://example.com/careers",
                             "from_jobs": {"PLM": {"ENOVIA": [job, job]}}}
         row = scan_one({"company": "Acme", "domain": "example.com"})
         self.assertEqual(row["plm_vendors"], "ENOVIA")
         self.assertEqual(row["ats_jobs_scanned"], 3)
         self.assertEqual(row["evidence_count"], 1)
-        self.assertEqual(json.loads(row["job_evidence_json"])[0]["url"], job["url"])
+        evidence = json.loads(row["job_evidence_json"])[0]
+        self.assertEqual(evidence["url"], job["url"])
+        self.assertEqual(evidence["ats_identity"], "website-linked")
+        self.assertEqual(evidence["ats_detected"], "greenhouse:acme")
+        self.assertEqual(evidence["ats_source_url"], "https://example.com/careers")
         book = load_workbook(io.BytesIO(results_to_excel_bytes(pd.DataFrame([row]))))
         self.assertEqual(book.sheetnames, ["Company Intel", "Job Evidence"])
         self.assertEqual(book["Job Evidence"]["F2"].value, job["url"])
+        self.assertEqual(book["Job Evidence"]["J2"].value, "greenhouse:acme")
+        self.assertEqual(book["Job Evidence"]["K2"].value, "website-linked")
+        self.assertEqual(book["Job Evidence"]["L2"].value, "https://example.com/careers")
 
     @patch("batch.scan_one")
     def test_input_order_and_failed_row(self, scan):
