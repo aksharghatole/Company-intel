@@ -16,7 +16,7 @@ class FirmographicsTests(unittest.TestCase):
         result = get_firmographics("Acme", "acme.example")
 
         self.assertEqual(result["employees_mentioned"], "2,000 employees")
-        self.assertEqual(result["revenue_mentioned"], "$5 billion")
+        self.assertEqual(result["revenue_mentioned"], "Revenue: $5 billion")
         self.assertEqual(
             [call.args[0] for call in fetch.call_args_list],
             [
