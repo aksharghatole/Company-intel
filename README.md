@@ -108,6 +108,12 @@ When extraction fails (most common case), it generates **direct search links** t
 
 ---
 
+## 📥 Export a single-company scan
+
+After a single-company scan finishes, use the download buttons beneath the report to save it as CSV, Excel, or JSON. CSV and Excel contain one company per row; nested sections such as hiring signals and technographic evidence are kept as JSON values in their cells. Choose JSON when you want the complete nested report for another tool or script.
+
+---
+
 ## ⚠️ Honest Limitations
 
 This tool is **free** and runs on **Streamlit Cloud**. That means it's subject to limitations that commercial tools (ZoomInfo, 6sense, HG Insights) pay to solve:
