@@ -1,0 +1,21 @@
+# Interpreting ATS job evidence
+
+Company Intel reports public job postings as evidence that a company may be hiring. A posting that mentions a product or skill is not proof that the employer uses that product, has selected it, or intends to buy it.
+
+## Check the employer association
+
+- **source-linked** means the ATS board was linked from the employer's website.
+- **review-needed** means the board identity was inferred and should be checked against the employer's careers site before treating its postings as a signal.
+- **unknown** means the available metadata is not enough to establish the board's relationship to the employer.
+
+A matching company name or domain guess alone does not verify an employer. Keep uncertain results in review; do not present them as confirmed hiring evidence.
+
+## Read mentions in context
+
+A keyword can appear in a required or preferred skill, a customer project, a historical note, or an unrelated passage. Open the source posting and check who performs the work and whether the technology is part of the role. A mention is a research lead, not confirmation of installed software or buying intent.
+
+## Dates and coverage
+
+Use a posting's published or updated date only when the source provides it. The scan observation time says when Company Intel saw the result; it does not say when the job was published. Missing dates and locations should remain unknown. Blocked or partial feeds mean coverage is incomplete, not that the employer has no relevant jobs.
+
+When sharing results, retain the posting URL and qualification status so another reviewer can reproduce the assessment.
