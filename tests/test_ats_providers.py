@@ -76,7 +76,7 @@ class ProviderTests(unittest.TestCase):
 
         evidence = summary["PLM"]["ENOVIA"]
         self.assertEqual(evidence["distinct_job_links"], 1)
-        self.assertEqual(evidence["strength"], "single mention")
+        self.assertEqual(evidence["strength"], "single job link")
 
 
 
