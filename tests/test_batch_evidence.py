@@ -27,6 +27,7 @@ class BatchEvidenceTests(unittest.TestCase):
         evidence = json.loads(row["job_evidence_json"])[0]
         self.assertEqual(evidence["url"], job["url"])
         self.assertEqual(evidence["ats_identity"], "website-linked")
+        self.assertEqual(evidence["ats_review_status"], "source-linked")
         self.assertEqual(evidence["ats_detected"], "greenhouse:acme")
         self.assertEqual(evidence["ats_source_url"], "https://example.com/careers")
         book = load_workbook(io.BytesIO(results_to_excel_bytes(pd.DataFrame([row]))))
@@ -34,7 +35,19 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(book["Job Evidence"]["F2"].value, job["url"])
         self.assertEqual(book["Job Evidence"]["J2"].value, "greenhouse:acme")
         self.assertEqual(book["Job Evidence"]["K2"].value, "website-linked")
-        self.assertEqual(book["Job Evidence"]["L2"].value, "https://example.com/careers")
+        self.assertEqual(book["Job Evidence"]["L2"].value, "source-linked")
+        self.assertEqual(book["Job Evidence"]["M2"].value, "https://example.com/careers")
+
+    @patch("batch.get_tech_stack", return_value={"detected": []})
+    @patch("batch.get_hiring_signals", return_value={})
+    @patch("batch.get_firmographics", return_value={})
+    @patch("batch.scan_technographics_free")
+    def test_inferred_board_evidence_is_marked_for_review(self, ats, _firm, _hiring, _tech):
+        ats.return_value = {"ats_detected": "greenhouse:acme", "ats_identity": "inferred",
+                            "from_jobs": {"PLM": {"ENOVIA": [{"job_title": "Engineer", "url": "https://jobs.example/1"}]}}}
+        row = scan_one({"company": "Acme", "domain": "example.com"})
+        evidence = json.loads(row["job_evidence_json"])[0]
+        self.assertEqual(evidence["ats_review_status"], "review-needed")
 
     @patch("batch.scan_one")
     def test_input_order_and_failed_row(self, scan):

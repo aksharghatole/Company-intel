@@ -11,6 +11,14 @@ from intel import (
 )
 
 
+def _ats_review_status(identity):
+    if identity == "website-linked":
+        return "source-linked"
+    if identity == "inferred":
+        return "review-needed"
+    return "unknown"
+
+
 def scan_one(row):
     """Scan a single company row. Expects dict with 'company' and 'domain'."""
     raw_company = row.get("company", "")
@@ -47,6 +55,7 @@ def scan_one(row):
          "strength": signals.get("evidence_summary", {}).get(category, {}).get(vendor, {}).get("strength", ""),
          "ats_detected": signals.get("ats_detected") or "",
          "ats_identity": signals.get("ats_identity") or "unknown",
+         "ats_review_status": _ats_review_status(signals.get("ats_identity", "unknown")),
          "ats_source_url": signals.get("ats_source_url") or ""}
         for category, vendors in sorted(findings.items())
         for vendor, items in sorted(vendors.items())
@@ -139,7 +148,7 @@ def evidence_dataframe(df):
             continue
         for evidence in json.loads(raw):
             rows.append({"company": row.get("company"), "domain": row.get("domain"), **evidence})
-    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_source_url"])
+    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url"])
 
 
 def results_to_csv_bytes(df: pd.DataFrame) -> bytes:
