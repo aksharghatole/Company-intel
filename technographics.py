@@ -1,5 +1,6 @@
 import re, requests, time, uuid
 from html import unescape
+from urllib.parse import urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 from workday import fetch_workday, board_url
 from ats_providers import (fetch_workable, fetch_recruitee, fetch_smartrecruiters,
@@ -191,13 +192,33 @@ def scan_jobs_for_tech(jobs):
     return findings
 
 
+def _canonical_job_url(value):
+    """Drop tracking query/fragment noise before counting posting evidence links."""
+    if not isinstance(value, str) or not value:
+        return ""
+    try:
+        parts = urlsplit(value)
+        if parts.scheme.lower() not in {"http", "https"} or not parts.hostname or parts.username or parts.password:
+            return value
+        host = parts.hostname.lower()
+        port = parts.port
+        if port and not ((parts.scheme.lower() == "http" and port == 80) or
+                         (parts.scheme.lower() == "https" and port == 443)):
+            host = f"{host}:{port}"
+        path = parts.path.rstrip("/") or "/"
+        return urlunsplit((parts.scheme.lower(), host, path, "", ""))
+    except ValueError:
+        return value
+
+
 def summarize_evidence(findings):
     """Score corroboration of mentions only; board identity remains unverified."""
     summary = {}
     for category, signals in findings.items():
         summary[category] = {}
         for name, evidence in signals.items():
-            links = {item.get("url") for item in evidence if item.get("url")}
+            links = {_canonical_job_url(item.get("url")) for item in evidence}
+            links.discard("")
             summary[category][name] = {
                 "distinct_job_links": len(links),
                 "strength": ("multiple job links" if len(links) > 1 else
