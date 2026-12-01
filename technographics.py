@@ -199,7 +199,7 @@ def _canonical_job_url(value):
     try:
         parts = urlsplit(value)
         if parts.scheme.lower() not in {"http", "https"} or not parts.hostname or parts.username or parts.password:
-            return value
+            return ""
         host = parts.hostname.lower()
         port = parts.port
         if port and not ((parts.scheme.lower() == "http" and port == 80) or
@@ -208,7 +208,7 @@ def _canonical_job_url(value):
         path = parts.path.rstrip("/") or "/"
         return urlunsplit((parts.scheme.lower(), host, path, "", ""))
     except ValueError:
-        return value
+        return ""
 
 
 def summarize_evidence(findings):
