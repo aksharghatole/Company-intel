@@ -61,7 +61,13 @@ if report:
     st.subheader("🔬 Technographic Signals")
     tg = report.get("technographics", {})
     st.caption(f"ATS detected: **{tg.get('ats_detected') or 'none'}** · Jobs scanned: **{tg.get('jobs_scanned', 0)}**")
-    st.caption(f"Board identity: {tg.get('ats_identity', 'inferred')} · Coverage: {tg.get('ats_coverage', 'unknown')}")
+    ats_identity = tg.get("ats_identity", "inferred")
+    st.caption(f"Board identity: {ats_identity} · Coverage: {tg.get('ats_coverage', 'unknown')}")
+    if ats_identity == "inferred" and tg.get("ats_detected"):
+        st.warning(
+            "This ATS board was inferred from the company name or domain, not linked from its website. "
+            "Review the employer identity before treating these job matches as company signals."
+        )
     if tg.get("ats_source_url"):
         st.write("Board discovery source:", tg["ats_source_url"])
     if tg.get("ats_board_url"):
