@@ -3,7 +3,7 @@ from unittest.mock import patch, Mock
 
 from ats_providers import (parse_board_link, discover_board_links, fetch_workable,
                            fetch_recruitee, fetch_smartrecruiters)
-from technographics import discover_jobs, guess_slugs
+from technographics import discover_jobs, guess_slugs, summarize_evidence
 
 
 class ProviderTests(unittest.TestCase):
@@ -51,6 +51,18 @@ class ProviderTests(unittest.TestCase):
     def test_slugs(self):
         self.assertEqual(guess_slugs("Acme & Co.", "www.acme.com")[0], "acme")
         self.assertNotIn("www", guess_slugs("Acme", "www.acme.com"))
+
+
+    def test_evidence_links_ignore_tracking_and_fragments(self):
+        summary = summarize_evidence({"PLM": {"ENOVIA": [
+            {"url": "https://jobs.example.com/role/123?utm_source=mail#apply"},
+            {"url": "https://jobs.example.com/role/123/?ref=careers"},
+            {"url": "https://jobs.example.com/role/456"},
+        ]}})
+        evidence = summary["PLM"]["ENOVIA"]
+        self.assertEqual(evidence["distinct_job_links"], 2)
+        self.assertEqual(evidence["strength"], "multiple job links")
+
 
 
 if __name__ == "__main__":
