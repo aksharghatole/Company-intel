@@ -64,6 +64,22 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(evidence["strength"], "multiple job links")
 
 
+    def test_non_web_and_malformed_urls_do_not_count_as_job_links(self):
+        summary = summarize_evidence({"PLM": {"ENOVIA": [
+            {"url": "https://jobs.example.com/role/123"},
+            {"url": "mailto:jobs@example.com"},
+            {"url": "javascript:void(0)"},
+            {"url": "not a URL"},
+            {"url": "https://jobs.example.com:invalid/role/456"},
+            {"url": "https://user:secret@jobs.example.com/role/789"},
+        ]}})
+
+        evidence = summary["PLM"]["ENOVIA"]
+        self.assertEqual(evidence["distinct_job_links"], 1)
+        self.assertEqual(evidence["strength"], "single mention")
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
