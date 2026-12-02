@@ -63,6 +63,8 @@ if report:
     st.caption(f"ATS detected: **{tg.get('ats_detected') or 'none'}** · Jobs scanned: **{tg.get('jobs_scanned', 0)}**")
     ats_identity = tg.get("ats_identity", "inferred")
     st.caption(f"Board identity: {ats_identity} · Coverage: {tg.get('ats_coverage', 'unknown')}")
+    if tg.get("observed_at"):
+        st.caption(f"ATS scan observed at (UTC): {tg['observed_at']}")
     if ats_identity == "inferred" and tg.get("ats_detected"):
         st.warning(
             "This ATS board was inferred from the company name or domain, not linked from its website. "
