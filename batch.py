@@ -150,7 +150,7 @@ def evidence_dataframe(df):
             continue
         for evidence in json.loads(raw):
             rows.append({"company": row.get("company"), "domain": row.get("domain"), **evidence})
-    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url"])
+    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url", "observed_at"])
 
 
 def results_to_csv_bytes(df: pd.DataFrame) -> bytes:
