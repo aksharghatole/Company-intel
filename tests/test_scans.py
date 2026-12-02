@@ -1,11 +1,12 @@
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import Mock, patch
 
 import pandas as pd
 
 from batch import scan_one
 from safe_web import normalize_domain, validate_public_url, safe_request
-from technographics import scan_jobs_for_tech
+from technographics import scan_jobs_for_tech, scan_technographics_free
 
 
 def address(ip):
@@ -84,6 +85,15 @@ class TechnographicTests(unittest.TestCase):
                                        "url": "https://example.com/jobs/1"}])
         self.assertIn("ENOVIA", findings["PLM"])
         self.assertEqual(findings["CAD"]["SolidWorks"][0]["url"], "https://example.com/jobs/1")
+
+
+    @patch("technographics._discover_jobs", return_value=([], None, "not found", "", {"ats_access": "not found"}))
+    def test_scan_timestamp_is_explicit_utc_observation_time(self, discover):
+        result = scan_technographics_free("Acme", "example.com")
+        observed = datetime.fromisoformat(result["observed_at"])
+        self.assertEqual(observed.utcoffset(), timezone.utc.utcoffset(observed))
+        self.assertEqual(result["jobs_scanned"], 0)
+        discover.assert_called_once_with("Acme", "example.com")
 
 
 if __name__ == "__main__":
