@@ -231,7 +231,7 @@ def _canonical_job_url(value):
                          (parts.scheme.lower() == "https" and port == 443)):
             host = f"{host}:{port}"
         path = parts.path.rstrip("/") or "/"
-        tracking = {"gclid", "fbclid", "mc_cid", "mc_eid"}
+        tracking = {"gclid", "fbclid", "mc_cid", "mc_eid", "ref"}
         query = urlencode(sorted(
             (key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
             if not key.lower().startswith("utm_") and key.lower() not in tracking
