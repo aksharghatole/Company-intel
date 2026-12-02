@@ -164,7 +164,12 @@ def _job_text(job):
 
 def _classify_mention_context(text, start, end):
     """Apply conservative phrase rules; uncertain mentions stay reviewable."""
-    window = text[max(0, start - 160):min(len(text), end + 160)]
+    # Qualify against the sentence containing the match, not nearby unrelated duties.
+    left = max((text.rfind(mark, 0, start) for mark in ".!?;\n"), default=-1) + 1
+    right_candidates = [text.find(mark, end) for mark in ".!?;\n"]
+    right_candidates = [index for index in right_candidates if index >= 0]
+    right = min(right_candidates, default=len(text))
+    window = text[left:right]
     if re.search(r"\b(?:client|customer|third[- ]party)\s+(?:project|engagement|implementation|environment)\b|\bfor (?:our )?(?:client|customer)\b|\bon behalf of (?:a |the )?(?:client|customer)\b", window, re.I):
         return "customer_or_consulting_project"
     if re.search(r"\b(?:migrat(?:e|ed|ing|ion)|replac(?:e|ed|ing)|legacy|formerly|previously|historically|retir(?:e|ed|ing)|decommission(?:ed|ing)?)\b", window, re.I):
