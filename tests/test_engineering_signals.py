@@ -33,6 +33,8 @@ class EngineeringSignalsTests(unittest.TestCase):
             ("Our customer project uses ENOVIA for product data.", "customer_or_consulting_project", True),
             ("We are migrating from ENOVIA to a new PLM.", "historical_or_migration", True),
             ("Exposure to ENOVIA.", "ambiguous", True),
+            ("Responsible for customer onboarding. ENOVIA exposure.", "ambiguous", True),
+            ("We migrated from CATIA years ago. ENOVIA experience is required.", "required_skill", True),
         ]
         for content, expected_context, expected_review in cases:
             with self.subTest(content=content):
