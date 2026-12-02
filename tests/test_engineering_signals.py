@@ -42,6 +42,16 @@ class EngineeringSignalsTests(unittest.TestCase):
                 self.assertEqual(evidence["mention_context"], expected_context)
                 self.assertEqual(evidence["mention_review_required"], expected_review)
 
+    def test_corroboration_preserves_posting_ids_but_drops_tracking_parameters(self):
+        result = scan_jobs_for_tech([
+            job("Firmware", "https://jobs.example/role?job=1&utm_source=mail#apply"),
+            job("Firmware", "https://JOBS.example:443/role?utm_campaign=weekly&job=1"),
+            job("Firmware", "https://jobs.example/role?job=2"),
+        ])
+        strength = summarize_evidence(result)["Embedded"]["Firmware"]
+        self.assertEqual(strength["distinct_job_links"], 2)
+        self.assertEqual(strength["strength"], "multiple job links")
+
     def test_null_content(self):
         self.assertEqual(scan_jobs_for_tech([{"title": None, "content": None}]), {})
 
