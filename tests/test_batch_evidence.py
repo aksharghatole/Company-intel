@@ -75,6 +75,20 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(exported["domain"].tolist(), ["acme.com"])
         self.assertEqual(exported.loc[0, "company"], "'=Acme")
 
+    def test_older_evidence_without_observation_timestamp_exports_blank(self):
+        source = pd.DataFrame([{
+            "company": "Acme",
+            "domain": "acme.example",
+            "job_evidence_json": json.dumps([{
+                "category": "PLM",
+                "vendor": "ENOVIA",
+                "job_title": "PLM Engineer",
+                "url": "https://jobs.example/1",
+            }]),
+        }])
+        exported = evidence_dataframe(source)
+        self.assertTrue(pd.isna(exported.loc[0, "observed_at"]))
+
     def test_observation_timestamp_survives_job_evidence_export(self):
         source = pd.DataFrame([{
             "company": "Acme",
