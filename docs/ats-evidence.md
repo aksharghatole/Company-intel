@@ -19,3 +19,8 @@ A keyword can appear in a required or preferred skill, a customer project, a his
 Use a posting's published or updated date only when the source provides it. The scan observation time says when Company Intel saw the result; it does not say when the job was published. Missing dates and locations should remain unknown. Blocked or partial feeds mean coverage is incomplete, not that the employer has no relevant jobs.
 
 When sharing results, retain the posting URL and qualification status so another reviewer can reproduce the assessment.
+
+
+## Mention context labels
+
+The scanner applies simple phrase rules to the text around each match. It labels direct role responsibilities, required or preferred skills, customer or consulting projects, historical or migration mentions, and ambiguous mentions. These labels are triage hints, not verified classifications: all labels except a clear responsibility phrase remain marked for manual review, and even a responsibility mention does not prove installed software or buying intent. Ambiguous wording stays reviewable rather than receiving a confidence score.

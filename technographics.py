@@ -162,6 +162,22 @@ def _job_text(job):
     return re.sub(r"\s+", " ", title + " — " + content).strip()
 
 
+def _classify_mention_context(text, start, end):
+    """Apply conservative phrase rules; uncertain mentions stay reviewable."""
+    window = text[max(0, start - 160):min(len(text), end + 160)]
+    if re.search(r"\b(?:client|customer|third[- ]party)\s+(?:project|engagement|implementation|environment)\b|\bfor (?:our )?(?:client|customer)\b|\bon behalf of (?:a |the )?(?:client|customer)\b", window, re.I):
+        return "customer_or_consulting_project"
+    if re.search(r"\b(?:migrat(?:e|ed|ing|ion)|replac(?:e|ed|ing)|legacy|formerly|previously|historically|retir(?:e|ed|ing)|decommission(?:ed|ing)?)\b", window, re.I):
+        return "historical_or_migration"
+    if re.search(r"\b(?:preferred|nice to have|bonus(?: points)?|desirable|a plus)\b", window, re.I):
+        return "preferred_skill"
+    if re.search(r"\b(?:required|must[- ]have|requirement|minimum qualification)\b", window, re.I):
+        return "required_skill"
+    if re.search(r"\b(?:responsible for|administer|administers|administering|design|designs|develop|develops|maintain|maintains|support|supports|manage|manages|own|owns|configure|configures|implement|implements|build|builds|lead|leads)\b", window, re.I):
+        return "direct_role_responsibility"
+    return "ambiguous"
+
+
 def scan_jobs_for_tech(jobs):
     """Return job mentions, not proof of installed software or outsourcing demand."""
     findings = {}
@@ -184,11 +200,14 @@ def scan_jobs_for_tech(jobs):
                 if not accepted:
                     continue
                 snippet = text[max(0, accepted.start()-80):accepted.end()+100]
+                mention_context = _classify_mention_context(text, accepted.start(), accepted.end())
                 findings.setdefault(category, {}).setdefault(vendor, []).append({
                     "job_title": job.get("title") or "",
                     "url": job.get("url") or "",
                     "matched_term": accepted.group(),
                     "snippet": snippet,
+                    "mention_context": mention_context,
+                    "mention_review_required": mention_context != "direct_role_responsibility",
                 })
     return findings
 

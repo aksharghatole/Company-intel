@@ -30,6 +30,8 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(evidence["ats_review_status"], "source-linked")
         self.assertEqual(evidence["ats_detected"], "greenhouse:acme")
         self.assertEqual(evidence["ats_source_url"], "https://example.com/careers")
+        self.assertEqual(evidence["mention_context"], "ambiguous")
+        self.assertTrue(evidence["mention_review_required"])
         book = load_workbook(io.BytesIO(results_to_excel_bytes(pd.DataFrame([row]))))
         self.assertEqual(book.sheetnames, ["Company Intel", "Job Evidence"])
         self.assertEqual(book["Job Evidence"]["F2"].value, job["url"])
@@ -37,6 +39,8 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(book["Job Evidence"]["K2"].value, "website-linked")
         self.assertEqual(book["Job Evidence"]["L2"].value, "source-linked")
         self.assertEqual(book["Job Evidence"]["M2"].value, "https://example.com/careers")
+        self.assertEqual(book["Job Evidence"]["O2"].value, "ambiguous")
+        self.assertTrue(book["Job Evidence"]["P2"].value)
 
     @patch("batch.get_tech_stack", return_value={"detected": []})
     @patch("batch.get_hiring_signals", return_value={})

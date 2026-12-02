@@ -92,6 +92,9 @@ if report:
                         st.caption(strength.get("strength", ""))
                     for e in evidence[:5]:
                         st.markdown(f"  - [{e['job_title']}]({e['url']})")
+                        mention_context = e.get("mention_context", "ambiguous").replace("_", " ")
+                        review = "yes" if e.get("mention_review_required", True) else "no"
+                        st.caption(f"Context: {mention_context} · Manual review: {review}")
                         if e.get("snippet"):
                             st.text(e["snippet"])
     else:
