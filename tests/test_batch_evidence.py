@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pandas as pd
 from openpyxl import load_workbook
 
-from batch import scan_one, scan_dataframe, results_to_csv_bytes, results_to_excel_bytes, failed_rows_to_csv_bytes
+from batch import scan_one, scan_dataframe, results_to_csv_bytes, results_to_excel_bytes, failed_rows_to_csv_bytes, evidence_dataframe
 
 
 class BatchEvidenceTests(unittest.TestCase):
@@ -74,6 +74,22 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(exported.columns.tolist(), ["company", "domain", "error"])
         self.assertEqual(exported["domain"].tolist(), ["acme.com"])
         self.assertEqual(exported.loc[0, "company"], "'=Acme")
+
+    def test_observation_timestamp_survives_job_evidence_export(self):
+        source = pd.DataFrame([{
+            "company": "Acme",
+            "domain": "acme.example",
+            "job_evidence_json": json.dumps([{
+                "category": "PLM",
+                "vendor": "ENOVIA",
+                "job_title": "PLM Engineer",
+                "url": "https://jobs.example/1",
+                "observed_at": "2026-12-02T03:00:00+00:00",
+            }]),
+        }])
+        exported = evidence_dataframe(source)
+        self.assertIn("observed_at", exported.columns)
+        self.assertEqual(exported.loc[0, "observed_at"], "2026-12-02T03:00:00+00:00")
 
     def test_formula_safety(self):
         df = pd.DataFrame([{"company": "=1+1", "domain": "example.com"}])
