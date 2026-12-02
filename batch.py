@@ -56,7 +56,8 @@ def scan_one(row):
          "ats_detected": signals.get("ats_detected") or "",
          "ats_identity": signals.get("ats_identity") or "unknown",
          "ats_review_status": _ats_review_status(signals.get("ats_identity", "unknown")),
-         "ats_source_url": signals.get("ats_source_url") or ""}
+         "ats_source_url": signals.get("ats_source_url") or "",
+         "observed_at": signals.get("observed_at") or ""}
         for category, vendors in sorted(findings.items())
         for vendor, items in sorted(vendors.items())
         for item in items
@@ -79,6 +80,7 @@ def scan_one(row):
         "ats_jobs_scanned": signals.get("jobs_scanned"),
         "ats_identity": signals.get("ats_identity") or ("inferred" if signals.get("ats_detected") else "not found"),
         "ats_source_url": signals.get("ats_source_url", ""),
+        "ats_observed_at": signals.get("observed_at", ""),
         "ats_coverage": signals.get("ats_coverage", ""),
         "ats_access": signals.get("ats_access", ""),
         "ats_board_url": signals.get("ats_board_url", ""),

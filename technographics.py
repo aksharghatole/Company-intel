@@ -1,4 +1,5 @@
 import re, requests, time, uuid
+from datetime import datetime, timezone
 from html import unescape
 from urllib.parse import urlsplit, urlunsplit
 from bs4 import BeautifulSoup
@@ -229,8 +230,10 @@ def summarize_evidence(findings):
 
 def scan_technographics_free(company, domain):
     jobs, ats, identity, source, metadata = _discover_jobs(company, domain)
+    observed_at = datetime.now(timezone.utc).isoformat()
     findings = scan_jobs_for_tech(jobs)
     return {
+        "observed_at": observed_at,
         "ats_detected": ats,
         "ats_identity": identity,
         "ats_source_url": source,
