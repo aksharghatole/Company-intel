@@ -25,6 +25,21 @@ class EngineeringSignalsTests(unittest.TestCase):
         result = scan_jobs_for_tech([job("3DX " + "x " * 100 + " PLM platform 3DX")])
         self.assertIn("3DEXPERIENCE", result["PLM"])
 
+    def test_mention_context_is_conservative_and_reviewable(self):
+        cases = [
+            ("You will administer ENOVIA and maintain product workflows.", "direct_role_responsibility", False),
+            ("ENOVIA experience is required for this role.", "required_skill", True),
+            ("Experience with ENOVIA is preferred.", "preferred_skill", True),
+            ("Our customer project uses ENOVIA for product data.", "customer_or_consulting_project", True),
+            ("We are migrating from ENOVIA to a new PLM.", "historical_or_migration", True),
+            ("Exposure to ENOVIA.", "ambiguous", True),
+        ]
+        for content, expected_context, expected_review in cases:
+            with self.subTest(content=content):
+                evidence = scan_jobs_for_tech([job(content)])["PLM"]["ENOVIA"][0]
+                self.assertEqual(evidence["mention_context"], expected_context)
+                self.assertEqual(evidence["mention_review_required"], expected_review)
+
     def test_null_content(self):
         self.assertEqual(scan_jobs_for_tech([{"title": None, "content": None}]), {})
 
