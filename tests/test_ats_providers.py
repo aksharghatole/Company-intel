@@ -3,7 +3,7 @@ from unittest.mock import patch, Mock
 
 from ats_providers import (parse_board_link, discover_board_links, fetch_workable,
                            fetch_recruitee, fetch_smartrecruiters)
-from technographics import discover_jobs, guess_slugs, summarize_evidence
+from technographics import discover_jobs, fetch_greenhouse, guess_slugs, summarize_evidence
 
 
 class ProviderTests(unittest.TestCase):
@@ -41,6 +41,20 @@ class ProviderTests(unittest.TestCase):
                             "postingUrl": "https://jobs.smartrecruiters.com/acme/123"}]
         self.assertEqual(fetch_smartrecruiters("acme")[0]["content"], "ENOVIA")
         self.assertEqual(get.call_count, 2)
+
+    @patch("technographics.requests.get")
+    def test_greenhouse_preserves_only_source_updated_dates(self, get):
+        response = Mock(status_code=200)
+        response.json.return_value = {"jobs": [
+            {"title": "Engineer", "content": "Firmware", "absolute_url": "https://jobs.example/1", "updated_at": "2026-11-20T10:00:00Z"},
+            {"title": "Technician", "content": "Testing", "absolute_url": "https://jobs.example/2"},
+        ]}
+        get.return_value = response
+
+        jobs = fetch_greenhouse("acme")
+
+        self.assertEqual(jobs[0]["posted_at"], "2026-11-20T10:00:00Z")
+        self.assertEqual(jobs[1]["posted_at"], "")
 
     @patch("technographics.fetch_workable", return_value=[])
     @patch("technographics.discover_board_links", return_value=[("workable", "acme", "https://acme.com/careers")])
