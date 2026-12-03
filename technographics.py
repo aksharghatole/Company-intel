@@ -56,6 +56,16 @@ def fetch_greenhouse(slug):
     return None
 
 
+def _lever_posted_at(value):
+    """Convert Lever's source-provided epoch-millisecond timestamp to UTC ISO format."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        return ""
+    try:
+        return datetime.fromtimestamp(value / 1000, timezone.utc).isoformat()
+    except (OverflowError, OSError, ValueError):
+        return ""
+
+
 def fetch_lever(slug):
     if not valid_slug(slug):
         return None
@@ -68,6 +78,7 @@ def fetch_lever(slug):
                 "content": j.get("descriptionPlain", "") + " " +
                            " ".join(l.get("text", "") for l in j.get("lists", [])),
                 "url": j.get("hostedUrl", ""),
+                "posted_at": _lever_posted_at(j.get("createdAt")),
             } for j in r.json()]
     except Exception:
         pass
