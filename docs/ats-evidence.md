@@ -8,7 +8,7 @@ Company Intel reports public job postings as evidence that a company may be hiri
 - **review-needed** means the board identity was inferred and should be checked against the employer's careers site before treating its postings as a signal.
 - **unknown** means the available metadata is not enough to establish the board's relationship to the employer.
 
-A matching company name or domain guess alone does not verify an employer. Keep uncertain results in review; do not present them as confirmed hiring evidence.
+A matching company name or domain guess alone does not verify an employer. Keep uncertain results in review; do not present them as confirmed hiring evidence. Matches from inferred boards are quarantined from the primary job-signal fields and shown in a separate review queue. Batch exports retain those postings in the Job Evidence sheet with `qualification_status=review-needed`, while the primary vendor columns remain empty until the board is linked from the employer's site.
 
 ## Read mentions in context
 
