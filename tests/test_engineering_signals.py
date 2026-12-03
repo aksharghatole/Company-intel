@@ -68,6 +68,12 @@ class EngineeringSignalsTests(unittest.TestCase):
             1,
         )
 
+    def test_posting_date_is_preserved_without_inventing_missing_dates(self):
+        dated = {**job("ENOVIA experience is required."), "posted_date": "2026-11-01"}
+        unknown = job("ENOVIA experience is required.", url="https://example.com/jobs/2")
+        result = scan_jobs_for_tech([dated, unknown])["PLM"]["ENOVIA"]
+        self.assertEqual([item["posted_at"] for item in result], ["2026-11-01", ""])
+
     def test_null_content(self):
         self.assertEqual(scan_jobs_for_tech([{"title": None, "content": None}]), {})
 
