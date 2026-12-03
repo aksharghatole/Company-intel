@@ -49,6 +49,7 @@ def fetch_greenhouse(slug):
                 "title": j.get("title", ""),
                 "content": j.get("content", ""),
                 "url": j.get("absolute_url", ""),
+                "posted_at": j.get("updated_at") or "",
             } for j in r.json().get("jobs", [])]
     except Exception:
         pass
