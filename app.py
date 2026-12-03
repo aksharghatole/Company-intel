@@ -98,7 +98,28 @@ if report:
                         if e.get("snippet"):
                             st.text(e["snippet"])
     else:
-        st.write("No matching mentions in the jobs successfully scanned." if tg.get("jobs_scanned") else "No job descriptions were scanned; this does not establish an absence of signals.")
+        if tg.get("review_needed_from_jobs"):
+            st.info("No verified-board mentions are included in the primary signals; possible matches are listed below for review.")
+        else:
+            st.write("No matching mentions in the jobs successfully scanned." if tg.get("jobs_scanned") else "No job descriptions were scanned; this does not establish an absence of signals.")
+
+    review_jobs = tg.get("review_needed_from_jobs", {})
+    if review_jobs:
+        st.markdown("**Unverified employer matches — review before use:**")
+        st.caption("These postings came from an inferred ATS board and are quarantined until you confirm the employer association.")
+        for category, vendors in review_jobs.items():
+            with st.expander(f"🕵️ {category} — {len(vendors)} possible signal(s) to review"):
+                for vendor, evidence in vendors.items():
+                    st.markdown(f"**{vendor}**")
+                    strength = tg.get("review_needed_evidence_summary", {}).get(category, {}).get(vendor, {})
+                    if strength:
+                        st.caption(strength.get("strength", ""))
+                    for e in evidence[:5]:
+                        st.markdown(f"  - [{e['job_title']}]({e['url']})")
+                        mention_context = e.get("mention_context", "ambiguous").replace("_", " ")
+                        st.caption(f"Context: {mention_context} · Manual review: yes")
+                        if e.get("snippet"):
+                            st.text(e["snippet"])
 
     st.subheader("🏢 Firmographics")
     fg = report["firmographics"]

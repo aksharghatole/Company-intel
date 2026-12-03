@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from technographics import scan_jobs_for_tech, summarize_evidence
+from technographics import scan_jobs_for_tech, scan_technographics_free, summarize_evidence
 
 
 def job(content, url="https://example.com/jobs/1", title="Engineer"):
@@ -51,6 +52,21 @@ class EngineeringSignalsTests(unittest.TestCase):
         strength = summarize_evidence(result)["Embedded"]["Firmware"]
         self.assertEqual(strength["distinct_job_links"], 2)
         self.assertEqual(strength["strength"], "multiple job links")
+
+    @patch("technographics._discover_jobs")
+    def test_inferred_board_mentions_are_quarantined(self, discover):
+        discover.return_value = (
+            [job("You will administer ENOVIA and maintain product workflows.")],
+            "greenhouse:acme", "inferred", "", {"ats_access": "available"},
+        )
+        result = scan_technographics_free("Acme", "example.com")
+        self.assertEqual(result["from_jobs"], {})
+        self.assertEqual(result["evidence_summary"], {})
+        self.assertIn("ENOVIA", result["review_needed_from_jobs"]["PLM"])
+        self.assertEqual(
+            result["review_needed_evidence_summary"]["PLM"]["ENOVIA"]["distinct_job_links"],
+            1,
+        )
 
     def test_null_content(self):
         self.assertEqual(scan_jobs_for_tech([{"title": None, "content": None}]), {})

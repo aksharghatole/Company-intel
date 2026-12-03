@@ -261,6 +261,10 @@ def scan_technographics_free(company, domain):
     jobs, ats, identity, source, metadata = _discover_jobs(company, domain)
     observed_at = datetime.now(timezone.utc).isoformat()
     findings = scan_jobs_for_tech(jobs)
+    # Guessed board slugs can point to an unrelated employer with a similar name.
+    # Keep those matches available for manual review, but out of the primary signals.
+    review_needed_findings = findings if identity == "inferred" else {}
+    verified_findings = {} if identity == "inferred" else findings
     return {
         "observed_at": observed_at,
         "ats_detected": ats,
@@ -271,7 +275,9 @@ def scan_technographics_free(company, domain):
                          "sample (up to 12 detailed jobs)" if (ats or "").startswith("smartrecruiters:") else
                          "returned public jobs"),
         "jobs_scanned": len(jobs),
-        "from_jobs": findings,
-        "evidence_summary": summarize_evidence(findings),
+        "from_jobs": verified_findings,
+        "evidence_summary": summarize_evidence(verified_findings),
+        "review_needed_from_jobs": review_needed_findings,
+        "review_needed_evidence_summary": summarize_evidence(review_needed_findings),
         "from_google": {},
     }

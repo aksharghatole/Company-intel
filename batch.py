@@ -48,19 +48,40 @@ def scan_one(row):
         signals = {}
         ats_error = str(exc)
     findings = signals.get("from_jobs", {})
+    review_findings = signals.get("review_needed_from_jobs", {})
+    if signals.get("ats_identity") == "inferred":
+        # Older callers may only provide from_jobs; route those rows to review too.
+        for category, vendors in findings.items():
+            review_vendors = review_findings.setdefault(category, {})
+            for vendor, items in vendors.items():
+                review_vendors.setdefault(vendor, []).extend(items)
+        findings = {}
+
+    evidence_groups = (
+        (findings, _ats_review_status(signals.get("ats_identity", "unknown"))),
+        (review_findings, "review-needed"),
+    )
+    strength_summaries = {
+        "source-linked": signals.get("evidence_summary", {}),
+        "review-needed": signals.get(
+            "review_needed_evidence_summary", signals.get("evidence_summary", {})
+        ),
+    }
     evidence = [
         {"category": category, "vendor": vendor,
          "job_title": item.get("job_title", ""), "url": item.get("url", ""),
          "matched_term": item.get("matched_term", ""), "snippet": item.get("snippet", ""),
          "mention_context": item.get("mention_context", "ambiguous"),
          "mention_review_required": item.get("mention_review_required", True),
-         "strength": signals.get("evidence_summary", {}).get(category, {}).get(vendor, {}).get("strength", ""),
+         "strength": strength_summaries.get(qualification_status, {}).get(category, {}).get(vendor, {}).get("strength", ""),
          "ats_detected": signals.get("ats_detected") or "",
          "ats_identity": signals.get("ats_identity") or "unknown",
          "ats_review_status": _ats_review_status(signals.get("ats_identity", "unknown")),
          "ats_source_url": signals.get("ats_source_url") or "",
-         "observed_at": signals.get("observed_at") or ""}
-        for category, vendors in sorted(findings.items())
+         "observed_at": signals.get("observed_at") or "",
+         "qualification_status": qualification_status}
+        for evidence_group, qualification_status in evidence_groups
+        for category, vendors in sorted(evidence_group.items())
         for vendor, items in sorted(vendors.items())
         for item in items
     ]
@@ -95,6 +116,8 @@ def scan_one(row):
         **{("embedded_signals" if category == "Embedded" else f"{category.lower()}_vendors"): ", ".join(sorted(findings.get(category, {})))
            for category in TECH_TAXONOMY},
         "evidence_count": len(evidence),
+        "verified_evidence_count": sum(e["qualification_status"] == "source-linked" for e in evidence),
+        "review_needed_evidence_count": sum(e["qualification_status"] == "review-needed" for e in evidence),
         "job_evidence_json": json.dumps(evidence, ensure_ascii=False),
         "error": "; ".join(filter(None, [tech.get("error", ""), ats_error])),
     }
@@ -152,7 +175,7 @@ def evidence_dataframe(df):
             continue
         for evidence in json.loads(raw):
             rows.append({"company": row.get("company"), "domain": row.get("domain"), **evidence})
-    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url", "observed_at", "mention_context", "mention_review_required"])
+    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url", "observed_at", "mention_context", "mention_review_required", "qualification_status"])
 
 
 def results_to_csv_bytes(df: pd.DataFrame) -> bytes:
