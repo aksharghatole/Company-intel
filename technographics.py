@@ -261,6 +261,10 @@ def scan_technographics_free(company, domain):
     jobs, ats, identity, source, metadata = _discover_jobs(company, domain)
     observed_at = datetime.now(timezone.utc).isoformat()
     findings = scan_jobs_for_tech(jobs)
+    # Guessed board slugs can point to an unrelated employer with a similar name.
+    # Keep those matches available for manual review, but out of the primary signals.
+    review_needed_findings = findings if identity == "inferred" else {}
+    verified_findings = {} if identity == "inferred" else findings
     return {
         "observed_at": observed_at,
         "ats_detected": ats,
