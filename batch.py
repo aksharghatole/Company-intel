@@ -61,13 +61,19 @@ def scan_one(row):
         (findings, _ats_review_status(signals.get("ats_identity", "unknown"))),
         (review_findings, "review-needed"),
     )
+    strength_summaries = {
+        "source-linked": signals.get("evidence_summary", {}),
+        "review-needed": signals.get(
+            "review_needed_evidence_summary", signals.get("evidence_summary", {})
+        ),
+    }
     evidence = [
         {"category": category, "vendor": vendor,
          "job_title": item.get("job_title", ""), "url": item.get("url", ""),
          "matched_term": item.get("matched_term", ""), "snippet": item.get("snippet", ""),
          "mention_context": item.get("mention_context", "ambiguous"),
          "mention_review_required": item.get("mention_review_required", True),
-         "strength": signals.get("evidence_summary", {}).get(category, {}).get(vendor, {}).get("strength", ""),
+         "strength": strength_summaries.get(qualification_status, {}).get(category, {}).get(vendor, {}).get("strength", ""),
          "ats_detected": signals.get("ats_detected") or "",
          "ats_identity": signals.get("ats_identity") or "unknown",
          "ats_review_status": _ats_review_status(signals.get("ats_identity", "unknown")),
