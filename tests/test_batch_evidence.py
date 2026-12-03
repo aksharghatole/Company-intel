@@ -15,7 +15,7 @@ class BatchEvidenceTests(unittest.TestCase):
     @patch("batch.get_firmographics", return_value={})
     @patch("batch.scan_technographics_free")
     def test_ats_evidence_export(self, ats, firm, hiring, tech):
-        job = {"job_title": "Engineer", "url": "https://example.com/jobs/1"}
+        job = {"job_title": "Engineer", "url": "https://example.com/jobs/1", "posted_at": "2026-11-01"}
         ats.return_value = {"ats_detected": "greenhouse:acme", "jobs_scanned": 3,
                             "ats_identity": "website-linked",
                             "ats_source_url": "https://example.com/careers",
@@ -26,6 +26,7 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(row["evidence_count"], 1)
         evidence = json.loads(row["job_evidence_json"])[0]
         self.assertEqual(evidence["url"], job["url"])
+        self.assertEqual(evidence["posted_at"], "2026-11-01")
         self.assertEqual(evidence["ats_identity"], "website-linked")
         self.assertEqual(evidence["ats_review_status"], "source-linked")
         self.assertEqual(evidence["ats_detected"], "greenhouse:acme")
@@ -42,6 +43,7 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(book["Job Evidence"]["M2"].value, "https://example.com/careers")
         self.assertEqual(book["Job Evidence"]["O2"].value, "ambiguous")
         self.assertTrue(book["Job Evidence"]["P2"].value)
+        self.assertEqual(book["Job Evidence"]["Q2"].value, "2026-11-01")
 
     @patch("batch.get_tech_stack", return_value={"detected": []})
     @patch("batch.get_hiring_signals", return_value={})
