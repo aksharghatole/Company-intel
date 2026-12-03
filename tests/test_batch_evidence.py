@@ -30,6 +30,7 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(evidence["ats_review_status"], "source-linked")
         self.assertEqual(evidence["ats_detected"], "greenhouse:acme")
         self.assertEqual(evidence["ats_source_url"], "https://example.com/careers")
+        self.assertEqual(evidence["qualification_status"], "source-linked")
         self.assertEqual(evidence["mention_context"], "ambiguous")
         self.assertTrue(evidence["mention_review_required"])
         book = load_workbook(io.BytesIO(results_to_excel_bytes(pd.DataFrame([row]))))
