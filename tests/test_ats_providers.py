@@ -3,7 +3,7 @@ from unittest.mock import patch, Mock
 
 from ats_providers import (parse_board_link, discover_board_links, fetch_workable,
                            fetch_recruitee, fetch_smartrecruiters)
-from technographics import discover_jobs, fetch_greenhouse, guess_slugs, summarize_evidence
+from technographics import discover_jobs, fetch_greenhouse, fetch_lever, guess_slugs, summarize_evidence
 
 
 class ProviderTests(unittest.TestCase):
@@ -97,3 +97,35 @@ class ProviderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+    @patch("technographics.requests.get")
+    def test_lever_preserves_valid_source_creation_dates(self, get):
+        response = Mock(status_code=200)
+        response.json.return_value = [
+            {
+                "text": "Engineer",
+                "descriptionPlain": "Firmware",
+                "hostedUrl": "https://jobs.example/1",
+                "createdAt": 1767225600000,
+            },
+            {
+                "text": "Technician",
+                "descriptionPlain": "Testing",
+                "hostedUrl": "https://jobs.example/2",
+                "createdAt": "unknown",
+            },
+            {
+                "text": "Designer",
+                "descriptionPlain": "CAD",
+                "hostedUrl": "https://jobs.example/3",
+            },
+        ]
+        get.return_value = response
+
+        jobs = fetch_lever("acme")
+
+        self.assertEqual(jobs[0]["posted_at"], "2026-01-01T00:00:00+00:00")
+        self.assertEqual(jobs[1]["posted_at"], "")
+        self.assertEqual(jobs[2]["posted_at"], "")
