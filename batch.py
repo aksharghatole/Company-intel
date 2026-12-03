@@ -110,6 +110,8 @@ def scan_one(row):
         **{("embedded_signals" if category == "Embedded" else f"{category.lower()}_vendors"): ", ".join(sorted(findings.get(category, {})))
            for category in TECH_TAXONOMY},
         "evidence_count": len(evidence),
+        "verified_evidence_count": sum(e["qualification_status"] == "source-linked" for e in evidence),
+        "review_needed_evidence_count": sum(e["qualification_status"] == "review-needed" for e in evidence),
         "job_evidence_json": json.dumps(evidence, ensure_ascii=False),
         "error": "; ".join(filter(None, [tech.get("error", ""), ats_error])),
     }
