@@ -209,6 +209,7 @@ def scan_jobs_for_tech(jobs):
                 findings.setdefault(category, {}).setdefault(vendor, []).append({
                     "job_title": job.get("title") or "",
                     "url": job.get("url") or "",
+                    "posted_at": job.get("posted_date") or job.get("posted_at") or "",
                     "matched_term": accepted.group(),
                     "snippet": snippet,
                     "mention_context": mention_context,
