@@ -275,7 +275,9 @@ def scan_technographics_free(company, domain):
                          "sample (up to 12 detailed jobs)" if (ats or "").startswith("smartrecruiters:") else
                          "returned public jobs"),
         "jobs_scanned": len(jobs),
-        "from_jobs": findings,
-        "evidence_summary": summarize_evidence(findings),
+        "from_jobs": verified_findings,
+        "evidence_summary": summarize_evidence(verified_findings),
+        "review_needed_from_jobs": review_needed_findings,
+        "review_needed_evidence_summary": summarize_evidence(review_needed_findings),
         "from_google": {},
     }
