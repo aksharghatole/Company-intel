@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from technographics import scan_jobs_for_tech, summarize_evidence
+from technographics import scan_jobs_for_tech, scan_technographics_free, summarize_evidence
 
 
 def job(content, url="https://example.com/jobs/1", title="Engineer"):
