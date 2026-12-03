@@ -95,6 +95,7 @@ if report:
                         mention_context = e.get("mention_context", "ambiguous").replace("_", " ")
                         review = "yes" if e.get("mention_review_required", True) else "no"
                         st.caption(f"Context: {mention_context} · Manual review: {review}")
+                        st.caption(f"Posted: {e.get('posted_at') or 'date not supplied'} · Observed (UTC): {tg.get('observed_at') or 'unknown'}")
                         if e.get("snippet"):
                             st.text(e["snippet"])
     else:
@@ -118,6 +119,7 @@ if report:
                         st.markdown(f"  - [{e['job_title']}]({e['url']})")
                         mention_context = e.get("mention_context", "ambiguous").replace("_", " ")
                         st.caption(f"Context: {mention_context} · Manual review: yes")
+                        st.caption(f"Posted: {e.get('posted_at') or 'date not supplied'} · Observed (UTC): {tg.get('observed_at') or 'unknown'}")
                         if e.get("snippet"):
                             st.text(e["snippet"])
 
