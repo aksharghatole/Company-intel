@@ -43,7 +43,8 @@ class BatchEvidenceTests(unittest.TestCase):
         self.assertEqual(book["Job Evidence"]["M2"].value, "https://example.com/careers")
         self.assertEqual(book["Job Evidence"]["O2"].value, "ambiguous")
         self.assertTrue(book["Job Evidence"]["P2"].value)
-        self.assertEqual(book["Job Evidence"]["Q2"].value, "2026-11-01")
+        self.assertEqual(book["Job Evidence"]["Q2"].value, "source-linked")
+        self.assertEqual(book["Job Evidence"]["R2"].value, "2026-11-01")
 
     @patch("batch.get_tech_stack", return_value={"detected": []})
     @patch("batch.get_hiring_signals", return_value={})
