@@ -70,6 +70,7 @@ def scan_one(row):
     evidence = [
         {"category": category, "vendor": vendor,
          "job_title": item.get("job_title", ""), "url": item.get("url", ""),
+         "posted_at": item.get("posted_at") or "",
          "matched_term": item.get("matched_term", ""), "snippet": item.get("snippet", ""),
          "mention_context": item.get("mention_context", "ambiguous"),
          "mention_review_required": item.get("mention_review_required", True),
@@ -175,7 +176,7 @@ def evidence_dataframe(df):
             continue
         for evidence in json.loads(raw):
             rows.append({"company": row.get("company"), "domain": row.get("domain"), **evidence})
-    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url", "observed_at", "mention_context", "mention_review_required", "qualification_status"])
+    return pd.DataFrame(rows, columns=["company", "domain", "category", "vendor", "job_title", "url", "matched_term", "snippet", "strength", "ats_detected", "ats_identity", "ats_review_status", "ats_source_url", "observed_at", "mention_context", "mention_review_required", "qualification_status", "posted_at"])
 
 
 def results_to_csv_bytes(df: pd.DataFrame) -> bytes:
