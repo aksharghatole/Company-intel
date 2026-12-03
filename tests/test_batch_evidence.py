@@ -52,6 +52,10 @@ class BatchEvidenceTests(unittest.TestCase):
                             "from_jobs": {"PLM": {"ENOVIA": [{"job_title": "Engineer", "url": "https://jobs.example/1"}]}}}
         row = scan_one({"company": "Acme", "domain": "example.com"})
         evidence = json.loads(row["job_evidence_json"])[0]
+        self.assertEqual(row["plm_vendors"], "")
+        self.assertEqual(row["verified_evidence_count"], 0)
+        self.assertEqual(row["review_needed_evidence_count"], 1)
+        self.assertEqual(evidence["qualification_status"], "review-needed")
         self.assertEqual(evidence["ats_review_status"], "review-needed")
 
     @patch("batch.scan_one")
