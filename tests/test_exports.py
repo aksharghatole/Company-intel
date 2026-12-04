@@ -14,6 +14,8 @@ class ReportExportTests(unittest.TestCase):
             "company": "Café Labs",
             "domain": "example.com",
             "notes": "  =HYPERLINK(\"https://bad.example\")",
+            "tabbed": "\\t=cmd",
+            "carriage": "\\r=cmd",
             "technographics": {"PLM": {"ENOVIA": [{"url": "https://example.com/jobs/1"}]}},
         }
 
@@ -23,6 +25,8 @@ class ReportExportTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["company"], "Café Labs")
         self.assertEqual(rows[0]["notes"], "'  =HYPERLINK(\"https://bad.example\")")
+        self.assertEqual(rows[0]["tabbed"], "'\\t=cmd")
+        self.assertEqual(rows[0]["carriage"], "'\\r=cmd")
         self.assertEqual(json.loads(rows[0]["technographics"]), report["technographics"])
 
 
@@ -30,6 +34,8 @@ class ReportExportTests(unittest.TestCase):
         report = {
             "company": "Café Labs",
             "notes": "=HYPERLINK(\"https://bad.example\")",
+            "tabbed": "\\t=cmd",
+            "carriage": "\\r=cmd",
             "technographics": {"PLM": {"ENOVIA": [{"url": "https://example.com/jobs/1"}]}},
         }
 
@@ -38,7 +44,11 @@ class ReportExportTests(unittest.TestCase):
         self.assertEqual(sheet["A2"].value, "Café Labs")
         self.assertEqual(sheet["B2"].value, "'=HYPERLINK(\"https://bad.example\")")
         self.assertEqual(sheet["B2"].data_type, "s")
-        self.assertEqual(json.loads(sheet["C2"].value), report["technographics"])
+        self.assertEqual(sheet["C2"].value, "'\\t=cmd")
+        self.assertEqual(sheet["C2"].data_type, "s")
+        self.assertEqual(sheet["D2"].value, "'\\r=cmd")
+        self.assertEqual(sheet["D2"].data_type, "s")
+        self.assertEqual(json.loads(sheet["E2"].value), report["technographics"])
 
 
 if __name__ == "__main__":
