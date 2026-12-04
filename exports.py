@@ -9,7 +9,7 @@ from openpyxl import Workbook
 def _spreadsheet_safe(value):
     """Keep spreadsheet apps from evaluating untrusted text as a formula."""
     if isinstance(value, str) and (
-        value.startswith(("\\t", "\\r"))
+        value.startswith(("\t", "\r"))
         or value.lstrip().startswith(("=", "+", "-", "@"))
     ):
         return "'" + value
