@@ -93,13 +93,6 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(evidence["strength"], "single job link")
 
 
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
-
     @patch("technographics.requests.get")
     def test_lever_preserves_valid_source_creation_dates(self, get):
         response = Mock(status_code=200)
@@ -129,3 +122,7 @@ if __name__ == "__main__":
         self.assertEqual(jobs[0]["posted_at"], "2026-01-01T00:00:00+00:00")
         self.assertEqual(jobs[1]["posted_at"], "")
         self.assertEqual(jobs[2]["posted_at"], "")
+
+
+if __name__ == "__main__":
+    unittest.main()
