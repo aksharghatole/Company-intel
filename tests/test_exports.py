@@ -46,7 +46,7 @@ class ReportExportTests(unittest.TestCase):
         self.assertEqual(sheet["B2"].data_type, "s")
         self.assertEqual(sheet["C2"].value, "'\t=cmd")
         self.assertEqual(sheet["C2"].data_type, "s")
-        self.assertEqual(sheet["D2"].value, "'\r=cmd")
+        self.assertEqual(sheet["D2"].value, "'\n=cmd")  # openpyxl normalizes CR to LF
         self.assertEqual(sheet["D2"].data_type, "s")
         self.assertEqual(json.loads(sheet["E2"].value), report["technographics"])
 
